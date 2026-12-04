@@ -1,46 +1,67 @@
 const multer = require('multer');
-const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const cloudinary = require('cloudinary').v2;
 require('dotenv').config();
 
-// Configure Cloudinary
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME?.trim(),
   api_key: process.env.CLOUDINARY_API_KEY?.trim(),
   api_secret: process.env.CLOUDINARY_API_SECRET?.trim(),
 });
-cloudinary.uploader.upload(
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  { folder: 'cafequest', allowed_formats: ['jpg', 'png', 'jpeg', 'webp'] }
-)
-  .then((res) => console.log('Direct upload OK:', res.secure_url))
-  .catch((err) => console.error('Direct upload ERR:', err));
-// Temporary check to verify what Cloudinary actually loaded at runtime
-const activeCfg = cloudinary.config();
-console.log('Active Cloudinary config:', {
-  cloud_name: activeCfg.cloud_name,
-  api_key: activeCfg.api_key,
-  secret_len: activeCfg.api_secret?.length,
-  secret_edge: activeCfg.api_secret
-    ? `${activeCfg.api_secret.slice(0, 2)}...${activeCfg.api_secret.slice(-2)}`
-    : null,
-});
 
-// Configure Multer to use Cloudinary
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'cafequest', // All images will go into this folder in Cloudinary
-    allowed_formats: ['jpg', 'png', 'jpeg', 'webp'],
+const allowedMimeTypes = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+]);
+
+const cloudinaryStreamStorage = {
+  _handleFile(_req, file, cb) {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'cafequest',
+        resource_type: 'image',
+      },
+      (error, result) => {
+        if (error) {
+          return cb(error);
+        }
+        cb(null, {
+          path: result.secure_url,
+          secure_url: result.secure_url,
+          filename: result.public_id,
+          size: result.bytes,
+        });
+      }
+    );
+
+    file.stream.on('error', (streamErr) => {
+      uploadStream.destroy(streamErr);
+      cb(streamErr);
+    });
+
+    file.stream.pipe(uploadStream);
+  },
+
+  _removeFile(_req, file, cb) {
+    if (!file.filename) {
+      return cb(null);
+    }
+    cloudinary.uploader.destroy(file.filename, (err) => cb(err || null));
+  },
+};
+
+const upload = multer({
+  storage: cloudinaryStreamStorage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
+  fileFilter(_req, file, cb) {
+    if (!allowedMimeTypes.has(file.mimetype)) {
+      return cb(new Error('Only JPG, JPEG, PNG, and WEBP images are allowed.'));
+    }
+    cb(null, true);
   },
 });
 
-const upload = multer({
-  storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
-});
-
-// Keep the same export structure so your routes don't break
 module.exports = {
   menuUpload: upload,
   galleryUpload: upload,
