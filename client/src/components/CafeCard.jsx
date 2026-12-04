@@ -37,7 +37,6 @@ function checkIsOpen(openingHours) {
 }
 
 export default function CafeCard({ cafe, reason: why }) {
-  // If cafe is somehow undefined, don't render anything to prevent crashes
   if (!cafe) return null;
 
   const displayImage = 
