@@ -2,3 +2,8 @@
 **/.env
 dist/
 server/uploads/
+
+.env
+server/.env
+client/.env
+*.env
