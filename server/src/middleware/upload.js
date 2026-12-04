@@ -10,6 +10,17 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Temporary check to verify what Cloudinary actually loaded at runtime
+const activeCfg = cloudinary.config();
+console.log('Active Cloudinary config:', {
+  cloud_name: activeCfg.cloud_name,
+  api_key: activeCfg.api_key,
+  secret_len: activeCfg.api_secret?.length,
+  secret_edge: activeCfg.api_secret
+    ? `${activeCfg.api_secret.slice(0, 2)}...${activeCfg.api_secret.slice(-2)}`
+    : null,
+});
+
 // Configure Multer to use Cloudinary
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
@@ -19,14 +30,14 @@ const storage = new CloudinaryStorage({
   },
 });
 
-const upload = multer({ 
+const upload = multer({
   storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
 // Keep the same export structure so your routes don't break
 module.exports = {
   menuUpload: upload,
   galleryUpload: upload,
-  updatesUpload: upload
+  updatesUpload: upload,
 };
