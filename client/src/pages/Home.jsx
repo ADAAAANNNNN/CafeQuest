@@ -11,11 +11,15 @@ export default function Home({ user, notify }) {
   const [cafes, setCafes] = useState([]);
   const [search, setSearch] = useState('');
   const [wifi, setWifi] = useState(false);
+  const [restroomFilter, setRestroomFilter] = useState(false);
   const [ambience, setAmbience] = useState('');
+  
   const [budget, setBudget] = useState('Any');
   const [purpose, setPurpose] = useState('Studying');
   const [needs, setNeeds] = useState(false);
+  const [needsRestroom, setNeedsRestroom] = useState(false);
   const [nearby, setNearby] = useState(false);
+  
   const [coords, setCoords] = useState(null);
   const [recommend, setRecommend] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -23,7 +27,13 @@ export default function Home({ user, notify }) {
   const loadAllCafes = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get('/cafes', { params: { wifi: wifi ? 'true' : undefined, ambience: ambience || undefined } });
+      const { data } = await api.get('/cafes', { 
+        params: { 
+          wifi: wifi ? 'true' : undefined, 
+          restroom: restroomFilter ? 'true' : undefined,
+          ambience: ambience || undefined 
+        } 
+      });
       setCafes(data);
     } catch (e) {
       notify(e.response?.data?.message || 'Could not load cafés. Check the backend connection.');
@@ -32,7 +42,7 @@ export default function Home({ user, notify }) {
     }
   };
 
-  useEffect(() => { loadAllCafes(); }, [wifi, ambience]);
+  useEffect(() => { loadAllCafes(); }, [wifi, restroomFilter, ambience]);
 
   const filtered = useMemo(() => {
     if (!search) return cafes;
@@ -62,11 +72,11 @@ export default function Home({ user, notify }) {
     }
     if (purpose) list = list.filter(c => !c.suitable_for || JSON.stringify(c.suitable_for).toLowerCase().includes(purpose.toLowerCase()));
     if (needs) list = list.filter(c => c.wifi_available && c.power_outlets);
+    if (needsRestroom) list = list.filter(c => c.has_restroom);
     if (coords) list.sort((a, b) => distance(coords, a) - distance(coords, b));
     return list.slice(0, 3);
-  }, [filtered, budget, purpose, needs, coords]);
+  }, [filtered, budget, purpose, needs, needsRestroom, coords]);
 
-  // Check if user is actively searching
   const isSearching = search.trim().length > 0;
 
   return (
@@ -126,7 +136,6 @@ export default function Home({ user, notify }) {
         </div>
       </section>
 
-      {/* Conditional rendering: Hide How It Works & Decide if searching */}
       {!isSearching && (
         <>
           <section id="how" className="bg-white py-20 border-b border-coffee-100">
@@ -202,6 +211,9 @@ export default function Home({ user, notify }) {
                   <input type="checkbox" checked={needs} onChange={e => setNeeds(e.target.checked)} className="h-4 w-4 accent-coffee-900" /> I need Wi-Fi and power outlets
                 </label>
                 <label className="flex items-center gap-3 text-sm font-semibold">
+                  <input type="checkbox" checked={needsRestroom} onChange={e => setNeedsRestroom(e.target.checked)} className="h-4 w-4 accent-coffee-900" /> Must have a restroom
+                </label>
+                <label className="flex items-center gap-3 text-sm font-semibold">
                   <input type="checkbox" checked={nearby} onChange={e => setNearby(e.target.checked)} className="h-4 w-4 accent-coffee-900" /> Prioritize cafés near my location
                 </label>
               </div>
@@ -215,7 +227,7 @@ export default function Home({ user, notify }) {
                 <h3 className="mb-4 text-xl font-black">Your suggested cafés</h3>
                 {matches.length ? (
                   <div className="grid gap-5 md:grid-cols-3">
-                    {matches.map(c => <CafeCard key={c.id} cafe={c} reason={reason(c, { budget, purpose, needs, coords })} />)}
+                    {matches.map(c => <CafeCard key={c.id} cafe={c} reason={reason(c, { budget, purpose, needs, needsRestroom, coords })} />)}
                   </div>
                 ) : (
                   <p className="rounded-2xl bg-white p-6 text-coffee-600">No exact matches yet. Try widening your budget or preferences.</p>
@@ -226,7 +238,6 @@ export default function Home({ user, notify }) {
         </>
       )}
 
-      {/* Explore Grid Section (Shows immediately when searching) */}
       <section className={`mx-auto max-w-7xl px-5 pb-20 ${isSearching ? 'pt-12' : ''}`}>
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -238,15 +249,17 @@ export default function Home({ user, notify }) {
             </h2>
           </div>
           
-          {/* Show filters only when NOT searching, or keep them if you prefer */}
           {!isSearching && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <select className="rounded-xl border border-coffee-200 bg-white px-3 py-2 text-sm" value={ambience} onChange={e => setAmbience(e.target.value)}>
                 <option value="">All vibes</option>
                 {['Cozy', 'Minimalist', 'Quiet', 'Lively', 'Rustic', 'Modern'].map(x => <option key={x}>{x}</option>)}
               </select>
               <label className="flex items-center gap-2 rounded-xl border border-coffee-200 bg-white px-3 py-2 text-sm">
                 <input type="checkbox" checked={wifi} onChange={e => setWifi(e.target.checked)} /> Wi-Fi
+              </label>
+              <label className="flex items-center gap-2 rounded-xl border border-coffee-200 bg-white px-3 py-2 text-sm">
+                <input type="checkbox" checked={restroomFilter} onChange={e => setRestroomFilter(e.target.checked)} /> Restroom
               </label>
             </div>
           )}
@@ -263,7 +276,7 @@ export default function Home({ user, notify }) {
             <Coffee className="mx-auto text-coffee-300" size={36} />
             <h3 className="mt-4 text-xl font-black">No cafés found</h3>
             <p className="mt-2 text-sm text-coffee-500">
-              We couldn't find any cafés matching "{search}". Try a different search term.
+              We couldn't find any cafés matching your criteria. Try adjusting your filters.
             </p>
           </div>
         )}
@@ -283,8 +296,9 @@ function distance(pos, c) {
 function reason(c, p) {
   const bits = [];
   if (p.needs && c.wifi_available && c.power_outlets) bits.push('Wi-Fi and outlets available');
+  if (p.needsRestroom && c.has_restroom) bits.push('Restroom available');
   if (p.purpose) bits.push(`listed for ${p.purpose.toLowerCase()}`);
   if (p.coords && c.latitude && c.longitude) bits.push(`${distance(p.coords, c).toFixed(1)} km from you`);
   if (c.ambience) bits.push(`${Array.isArray(c.ambience) ? c.ambience[0] : c.ambience} atmosphere`);
-  return bits.slice(0, 2).join(' · ') || 'A café to explore based on your preferences.';
+  return bits.slice(0, 3).join(' · ') || 'A café to explore based on your preferences.';
 }

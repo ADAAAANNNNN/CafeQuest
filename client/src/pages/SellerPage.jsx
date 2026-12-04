@@ -14,7 +14,7 @@ const blankCafe = {
   description: '', address: '', city: '', 
   latitude: '', longitude: '', 
   ambience: [], suitable_for: ['Studying'], wifi_available: false, 
-  power_outlets: false, price_min: '', price_max: '', phone: '', 
+  power_outlets: false, has_restroom: false, price_min: '', price_max: '', phone: '', 
   instagram_url: '', facebook_url: '', cover_image: '', is_published: false, 
   opening_hours: {} 
 };
@@ -238,7 +238,7 @@ export default function SellerPage({ user, notify }) {
                   <input className={field} placeholder="e.g. 10:00 PM" value={bulkCloseTime} onChange={e => setBulkCloseTime(e.target.value)} />
                 </div>
               </div>
-              <button type="button" onClick={applyBulkHours} className="mt-4 bg-coffee-800 bg-coffee-900 text-white text-sm font-bold py-2 px-4 rounded-xl transition">
+              <button type="button" onClick={applyBulkHours} className="mt-4 bg-coffee-800 hover:bg-coffee-900 text-white text-sm font-bold py-2 px-4 rounded-xl transition">
                 Apply to Selected Days
               </button>
               {Object.keys(cafeForm.opening_hours || {}).length > 0 && (
@@ -312,6 +312,7 @@ export default function SellerPage({ user, notify }) {
           <div className="mt-5 flex flex-wrap gap-5 text-sm font-semibold">
             <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(cafeForm.wifi_available)} onChange={e => setCafeForm({ ...cafeForm, wifi_available: e.target.checked })} /> Wi-Fi available</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(cafeForm.power_outlets)} onChange={e => setCafeForm({ ...cafeForm, power_outlets: e.target.checked })} /> Power outlets</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(cafeForm.has_restroom)} onChange={e => setCafeForm({ ...cafeForm, has_restroom: e.target.checked })} /> Restroom available</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={Boolean(cafeForm.is_published)} onChange={e => setCafeForm({ ...cafeForm, is_published: e.target.checked })} /> Publish café listing</label>
           </div>
           <button className={`${btn} mt-7`}>Save café details</button>

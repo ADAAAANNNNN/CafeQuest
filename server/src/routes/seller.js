@@ -35,9 +35,9 @@ router.put('/cafe', async (req, res, next) => {
     
     const ambienceJson = Array.isArray(b.ambience) ? JSON.stringify(b.ambience) : JSON.stringify([b.ambience || 'Cozy']);
     
-    await db.query(
+        await db.query(
       `UPDATE cafes SET description=?, address=?, city=?, latitude=?, longitude=?, opening_hours=?, ambience=?,
-       wifi_available=?, power_outlets=?, price_min=?, price_max=?, phone=?, instagram_url=?, facebook_url=?, is_published=? WHERE id=?`,
+       wifi_available=?, power_outlets=?, has_restroom=?, price_min=?, price_max=?, phone=?, instagram_url=?, facebook_url=?, is_published=? WHERE id=?`,
       [
         b.description || null, 
         b.address || null, 
@@ -48,6 +48,7 @@ router.put('/cafe', async (req, res, next) => {
         ambienceJson, 
         b.wifi_available ? 1 : 0, 
         b.power_outlets ? 1 : 0, 
+        b.has_restroom ? 1 : 0, // <-- Added here
         b.price_min || null, 
         b.price_max || null, 
         b.phone || null,

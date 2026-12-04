@@ -11,6 +11,7 @@ router.get('/favorites/me', authenticate, async (req, res, next) => {
     res.json(rows);
   } catch (err) { next(err); }
 });
+
 // GET: Fetch full cafe details for user's favorites
 router.get('/favorites/list', authenticate, async (req, res, next) => {
   try {
@@ -26,7 +27,6 @@ router.get('/favorites/list', authenticate, async (req, res, next) => {
       ORDER BY f.id DESC
     `, [req.user.id]);
 
-    // Fetch gallery images for each favorited cafe
     for (let cafe of rows) {
       const [images] = await db.query('SELECT * FROM cafe_images WHERE cafe_id = ?', [cafe.id]);
       cafe.gallery_images = images;
@@ -39,7 +39,7 @@ router.get('/favorites/list', authenticate, async (req, res, next) => {
 // GET: All cafes (with filters and gallery images for Home Page)
 router.get('/', async (req, res, next) => {
   try {
-    const { search, wifi, ambience } = req.query;
+    const { search, wifi, ambience, restroom } = req.query;
     let sql = `
       SELECT c.*, 
       COALESCE(AVG(r.rating), 0) AS average_rating, 
@@ -55,6 +55,7 @@ router.get('/', async (req, res, next) => {
       params.push(`%${search}%`, `%${search}%`);
     }
     if (wifi === 'true') sql += " AND c.wifi_available = 1";
+    if (restroom === 'true') sql += " AND c.has_restroom = 1";
     if (ambience) {
       sql += " AND JSON_CONTAINS(c.ambience, ?)";
       params.push(JSON.stringify(ambience));
@@ -63,7 +64,6 @@ router.get('/', async (req, res, next) => {
     sql += " GROUP BY c.id ORDER BY c.created_at DESC";
     const [rows] = await db.query(sql, params);
 
-    // Fetch gallery images for all cafes so the Home page cards can use them
     for (let cafe of rows) {
       const [images] = await db.query('SELECT * FROM cafe_images WHERE cafe_id = ?', [cafe.id]);
       cafe.gallery_images = images;
@@ -90,21 +90,17 @@ router.get('/:id', async (req, res, next) => {
     
     const cafe = rows[0];
 
-    // Safely fetch gallery images
     try {
       const [images] = await db.query('SELECT * FROM cafe_images WHERE cafe_id = ?', [req.params.id]);
       cafe.gallery_images = images;
     } catch (e) {
-      console.log("Warning: could not fetch gallery images.", e.message);
       cafe.gallery_images = [];
     }
 
-    // Safely fetch cafe updates
     try {
       const [updates] = await db.query('SELECT * FROM cafe_updates WHERE cafe_id = ? ORDER BY created_at DESC', [req.params.id]);
       cafe.updates = updates;
     } catch (e) {
-      console.log("Warning: could not fetch cafe updates.", e.message);
       cafe.updates = [];
     }
 
