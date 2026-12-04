@@ -24,7 +24,7 @@ export default function Home({ user, notify }) {
   const [recommend, setRecommend] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const loadAllCafes = async () => {
+    const loadAllCafes = async () => {
     setLoading(true);
     try {
       const { data } = await api.get('/cafes', { 
@@ -34,14 +34,15 @@ export default function Home({ user, notify }) {
           ambience: ambience || undefined 
         } 
       });
+      console.log("Data received from backend:", data); // <--- ADD THIS
       setCafes(data);
     } catch (e) {
+      console.error("Error fetching cafes:", e); // <--- ADD THIS
       notify(e.response?.data?.message || 'Could not load cafés. Check the backend connection.');
     } finally {
       setLoading(false);
     }
   };
-
   useEffect(() => { loadAllCafes(); }, [wifi, restroomFilter, ambience]);
 
   const filtered = useMemo(() => {
