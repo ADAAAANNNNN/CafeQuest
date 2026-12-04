@@ -117,7 +117,7 @@ export default function CafePage({ user, notify }) {
               ) : null}
               
               {cafe.has_restroom === 1 ? (
-                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">🚻 Restroom available</span>
+                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">Restroom available</span>
               ) : null}
 
               <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">

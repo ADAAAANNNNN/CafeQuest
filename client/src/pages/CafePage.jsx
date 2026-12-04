@@ -116,7 +116,7 @@ export default function CafePage({ user, notify }) {
               )}
               
               {!!cafe.has_restroom && (
-                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">🚻 Restroom available</span>
+                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">Restroom available</span>
               )}
 
               <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">
