@@ -53,6 +53,15 @@ export default function CafeCard({ cafe, reason: why }) {
 
   const isOpen = checkIsOpen(cafe.opening_hours);
 
+  let priceText = 'Price details soon';
+  if (cafe.price_min && cafe.price_max) {
+    priceText = `${money(cafe.price_min)} – ${money(cafe.price_max)}`;
+  } else if (cafe.price_min) {
+    priceText = `Starts at ${money(cafe.price_min)}`;
+  } else if (cafe.price_max) {
+    priceText = `Up to ${money(cafe.price_max)}`;
+  }
+
   return (
     <Link to={`/cafes/${cafe.id}`} className={`${card} group overflow-hidden transition hover:-translate-y-1 hover:shadow-xl`}>
       <div className="relative h-52 overflow-hidden bg-gray-100">
@@ -82,7 +91,7 @@ export default function CafeCard({ cafe, reason: why }) {
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-xl font-black">{cafe.name}</h3>
-          <span className="flex items-center gap-1 text-sm font-bold">
+          <span className="flex items-center gap-1 text-sm font-bold shrink-0">
             <Star size={15} className="fill-amber-400 text-amber-400" /> 
             {Number(cafe.average_rating || 0).toFixed(1)}
           </span>
@@ -93,14 +102,16 @@ export default function CafeCard({ cafe, reason: why }) {
         <p className="mt-3 line-clamp-2 text-sm leading-6 text-coffee-600">
           {why || cafe.description || 'Explore the menu, atmosphere, and details.'}
         </p>
+        
+        {/* Fixed Zeros: Using ternary operators so it doesn't render false */}
         <div className="mt-4 flex flex-wrap gap-2">
-          {cafe.wifi_available && <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Wifi size={12} className="mr-1 inline" />Wi-Fi</span>}
-          {cafe.power_outlets && <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Zap size={12} className="mr-1 inline" />Outlets</span>}
-          {cafe.has_restroom && <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold">🚻 Restroom</span>}
+          {cafe.wifi_available ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Wifi size={12} className="mr-1 inline" />Wi-Fi</span> : null}
+          {cafe.power_outlets ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Zap size={12} className="mr-1 inline" />Outlets</span> : null}
         </div>
+        
         <div className="mt-5 flex items-center justify-between border-t border-coffee-100 pt-4">
           <span className="text-sm font-bold text-coffee-700">
-            {cafe.price_min ? `${money(cafe.price_min)}–${money(cafe.price_max)}` : 'Price details soon'}
+            {priceText}
           </span>
           <span className="text-sm font-bold text-coffee-800">View café <ArrowRight size={14} className="inline" /></span>
         </div>
