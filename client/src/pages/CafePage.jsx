@@ -107,8 +107,18 @@ export default function CafePage({ user, notify }) {
             <p className="mt-6 max-w-3xl leading-7 text-coffee-700">{cafe.description || 'The café is completing its profile. Check back for more details.'}</p>
             
             <div className="mt-6 flex flex-wrap gap-3">
-              {cafe.wifi_available && <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm"><Wifi size={15} className="mr-2 inline" />Wi-Fi available</span>}
-              {cafe.power_outlets && <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm"><Zap size={15} className="mr-2 inline" />Power outlets</span>}
+              {!!cafe.wifi_available && (
+                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm"><Wifi size={15} className="mr-2 inline" />Wi-Fi available</span>
+              )}
+              
+              {!!cafe.power_outlets && (
+                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm"><Zap size={15} className="mr-2 inline" />Power outlets</span>
+              )}
+              
+              {!!cafe.has_restroom && (
+                <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">🚻 Restroom available</span>
+              )}
+
               <span className="rounded-full bg-coffee-50 px-4 py-2 text-sm">
                 <Star size={15} className="mr-2 inline" /> 
                 {Number(cafe.average_rating || 0).toFixed(1)} ({cafe.review_count || 0} reviews)
@@ -203,7 +213,6 @@ export default function CafePage({ user, notify }) {
         ) : <p className="mt-5 rounded-2xl bg-white p-6 text-coffee-500">Menu items will appear here once the seller adds them.</p>}
       </section>
 
-      {/* Latest Updates Section (Moved to Top) */}
       {cafe.updates && cafe.updates.length > 0 && (
         <section className="mt-14">
           <h2 className="text-3xl font-black">Latest Updates</h2>
@@ -258,7 +267,6 @@ export default function CafePage({ user, notify }) {
         </div>
       </section>
 
-      {/* Image Modal (Lightbox) */}
       {selectedImage && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
