@@ -103,20 +103,20 @@ export default function CafeCard({ cafe, reason: why }) {
           <MapPin size={14} /> {cafe.city || cafe.address || 'Location not added yet'}
         </p>
         
-        {/* Description - line-clamped so it doesn't push the bottom row too far */}
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-coffee-600">
+        {/* FIXED HEIGHT: min-h-[3rem] ensures it always takes up 2 lines of space */}
+        <p className="mt-3 line-clamp-2 text-sm leading-6 text-coffee-600 min-h-[3rem]">
           {why || cafe.description || 'Explore the menu, atmosphere, and details.'}
         </p>
         
-        {/* Tags */}
-        <div className="mt-4 flex flex-wrap gap-2">
+        {/* Tags Section: mt-auto pushes this to the bottom, aligning across all cards */}
+        <div className="mt-auto pt-4 flex flex-wrap gap-2">
           {cafe.wifi_available ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Wifi size={12} className="mr-1 inline" />Wi-Fi</span> : null}
           {cafe.power_outlets ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Zap size={12} className="mr-1 inline" />Outlets</span> : null}
           {cafe.has_restroom ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold">Restroom</span> : null}
         </div>
         
-        {/* Price & View - Pushed to the bottom with mt-auto */}
-        <div className="mt-auto pt-4 flex items-center justify-between border-t border-coffee-100">
+        {/* Price & View Row */}
+        <div className="mt-4 pt-4 flex items-center justify-between border-t border-coffee-100">
           <span className="text-sm font-bold text-coffee-700">
             {priceText}
           </span>
