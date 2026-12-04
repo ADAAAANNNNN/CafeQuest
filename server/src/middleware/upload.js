@@ -9,7 +9,12 @@ cloudinary.config({
   api_key: process.env.CLOUDINARY_API_KEY?.trim(),
   api_secret: process.env.CLOUDINARY_API_SECRET?.trim(),
 });
-
+cloudinary.uploader.upload(
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  { folder: 'cafequest', allowed_formats: ['jpg', 'png', 'jpeg', 'webp'] }
+)
+  .then((res) => console.log('Direct upload OK:', res.secure_url))
+  .catch((err) => console.error('Direct upload ERR:', err));
 // Temporary check to verify what Cloudinary actually loaded at runtime
 const activeCfg = cloudinary.config();
 console.log('Active Cloudinary config:', {
