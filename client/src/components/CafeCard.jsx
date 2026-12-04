@@ -63,8 +63,9 @@ export default function CafeCard({ cafe, reason: why }) {
   }
 
   return (
-    <Link to={`/cafes/${cafe.id}`} className={`${card} group overflow-hidden transition hover:-translate-y-1 hover:shadow-xl`}>
-      <div className="relative h-52 overflow-hidden bg-gray-100">
+    <Link to={`/cafes/${cafe.id}`} className={`${card} group flex flex-col h-full overflow-hidden transition hover:-translate-y-1 hover:shadow-xl`}>
+      {/* Image Section */}
+      <div className="relative h-52 shrink-0 overflow-hidden bg-gray-100">
         {displayImage ? (
           <img 
             src={displayImage} 
@@ -88,7 +89,8 @@ export default function CafeCard({ cafe, reason: why }) {
         )}
       </div>
       
-      <div className="p-5">
+      {/* Content Section */}
+      <div className="p-5 flex flex-col flex-grow">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-xl font-black">{cafe.name}</h3>
           <span className="flex items-center gap-1 text-sm font-bold shrink-0">
@@ -96,21 +98,25 @@ export default function CafeCard({ cafe, reason: why }) {
             {Number(cafe.average_rating || 0).toFixed(1)}
           </span>
         </div>
+        
         <p className="mt-2 flex items-center gap-1 text-sm text-coffee-500">
           <MapPin size={14} /> {cafe.city || cafe.address || 'Location not added yet'}
         </p>
+        
+        {/* Description - line-clamped so it doesn't push the bottom row too far */}
         <p className="mt-3 line-clamp-2 text-sm leading-6 text-coffee-600">
           {why || cafe.description || 'Explore the menu, atmosphere, and details.'}
         </p>
         
-        {/* Restroom is back, and we use strict conditionals (?) to prevent the 0s */}
+        {/* Tags */}
         <div className="mt-4 flex flex-wrap gap-2">
           {cafe.wifi_available ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Wifi size={12} className="mr-1 inline" />Wi-Fi</span> : null}
           {cafe.power_outlets ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold"><Zap size={12} className="mr-1 inline" />Outlets</span> : null}
           {cafe.has_restroom ? <span className="rounded-full bg-coffee-50 px-3 py-1 text-xs font-semibold">Restroom</span> : null}
         </div>
         
-        <div className="mt-5 flex items-center justify-between border-t border-coffee-100 pt-4">
+        {/* Price & View - Pushed to the bottom with mt-auto */}
+        <div className="mt-auto pt-4 flex items-center justify-between border-t border-coffee-100">
           <span className="text-sm font-bold text-coffee-700">
             {priceText}
           </span>
