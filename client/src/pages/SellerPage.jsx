@@ -37,6 +37,7 @@ export default function SellerPage({ user, notify }) {
   const [selectedDays, setSelectedDays] = useState([]);
   const [bulkOpenTime, setBulkOpenTime] = useState('8:00 AM');
   const [bulkCloseTime, setBulkCloseTime] = useState('10:00 PM');
+  const [is24Hours, setIs24Hours] = useState(false); // New state for 24/7
 
   const load = async () => {
     try {
@@ -75,15 +76,21 @@ export default function SellerPage({ user, notify }) {
 
   const applyBulkHours = () => {
     if (selectedDays.length === 0) return notify('Please select at least one day.');
-    if (!bulkOpenTime || !bulkCloseTime) return notify('Please enter both open and close times.');
+    
+    let timeString = "Open 24 Hours";
+    if (!is24Hours) {
+      if (!bulkOpenTime || !bulkCloseTime) return notify('Please enter both open and close times.');
+      timeString = `${bulkOpenTime} – ${bulkCloseTime}`;
+    }
     
     const newHours = { ...cafeForm.opening_hours };
     selectedDays.forEach(day => {
-      newHours[day] = `${bulkOpenTime} – ${bulkCloseTime}`;
+      newHours[day] = timeString;
     });
     
     setCafeForm({ ...cafeForm, opening_hours: newHours });
     setSelectedDays([]);
+    setIs24Hours(false);
     notify(`Applied hours to ${selectedDays.length} days. Don't forget to click Save!`);
   };
 
@@ -211,12 +218,13 @@ export default function SellerPage({ user, notify }) {
             
             <div className="md:col-span-2 mt-2 bg-coffee-50 p-5 rounded-2xl border border-coffee-100">
               <label className="text-sm font-bold block mb-4">Opening Hours</label>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                 <div>
                   <label className="text-xs font-bold text-coffee-600 block mb-1">Select Days</label>
                   <div className="flex flex-wrap gap-2">
                     {DAYS_OF_WEEK.map(day => (
-                      <label key={day} className="flex items-center gap-1 text-xs bg-white border border-coffee-200 px-2 py-1 rounded cursor-pointer">
+                      <label key={day} className="flex items-center gap-1 text-xs bg-white border border-coffee-200 px-2 py-1.5 rounded cursor-pointer hover:bg-coffee-100 transition">
                         <input 
                           type="checkbox" 
                           checked={selectedDays.includes(day)} 
@@ -229,18 +237,37 @@ export default function SellerPage({ user, notify }) {
                     ))}
                   </div>
                 </div>
-                <div>
-                  <label className="text-xs font-bold text-coffee-600 block mb-1">Open Time</label>
-                  <input className={field} placeholder="e.g. 8:00 AM" value={bulkOpenTime} onChange={e => setBulkOpenTime(e.target.value)} />
-                </div>
-                <div>
-                  <label className="text-xs font-bold text-coffee-600 block mb-1">Close Time</label>
-                  <input className={field} placeholder="e.g. 10:00 PM" value={bulkCloseTime} onChange={e => setBulkCloseTime(e.target.value)} />
+                
+                <div className="md:col-span-2">
+                  <label className="flex items-center gap-2 mb-3 cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={is24Hours} 
+                      onChange={e => setIs24Hours(e.target.checked)} 
+                      className="w-4 h-4 accent-coffee-900"
+                    />
+                    <span className="text-sm font-bold text-coffee-900">Open 24 Hours / 24-7</span>
+                  </label>
+
+                  {!is24Hours && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold text-coffee-600 block mb-1">Open Time</label>
+                        <input className={field} placeholder="e.g. 8:00 AM" value={bulkOpenTime} onChange={e => setBulkOpenTime(e.target.value)} />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-coffee-600 block mb-1">Close Time</label>
+                        <input className={field} placeholder="e.g. 10:00 PM" value={bulkCloseTime} onChange={e => setBulkCloseTime(e.target.value)} />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-              <button type="button" onClick={applyBulkHours} className="mt-4 bg-coffee-800 hover:bg-coffee-900 text-white text-sm font-bold py-2 px-4 rounded-xl transition">
+
+              <button type="button" onClick={applyBulkHours} className="mt-5 bg-coffee-900 hover:bg-coffee-700 text-white text-sm font-bold py-2.5 px-5 rounded-xl transition">
                 Apply to Selected Days
               </button>
+
               {Object.keys(cafeForm.opening_hours || {}).length > 0 && (
                 <div className="mt-5 border-t border-coffee-200 pt-4">
                   <h4 className="text-xs font-bold text-coffee-600 mb-2">Current Schedule</h4>

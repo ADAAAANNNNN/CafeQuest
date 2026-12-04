@@ -11,7 +11,9 @@ function checkIsOpen(openingHours) {
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const currentDay = days[now.getDay()];
   const todayHours = openingHours[currentDay];
+  
   if (!todayHours) return false;
+  if (todayHours === 'Open 24 Hours') return true; // Handle 24/7
 
   try {
     const [openStr, closeStr] = todayHours.split('–').map(s => s.trim());
