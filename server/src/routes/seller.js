@@ -94,7 +94,6 @@ router.delete('/gallery/:imageId', async (req, res, next) => {
     const cafe = await cafeForSeller(req.user.id);
     if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
 
-    // Ensure the image belongs to this seller's cafe
     const [result] = await db.query('DELETE FROM cafe_images WHERE id = ? AND cafe_id = ?', [req.params.imageId, cafe.id]);
 
     if (!result.affectedRows) {
@@ -105,18 +104,59 @@ router.delete('/gallery/:imageId', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ---------- Café updates ----------
+
+// List this seller's posted updates (newest first)
+router.get('/updates', async (req, res, next) => {
+  try {
+    const cafe = await cafeForSeller(req.user.id);
+    if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
+    const [rows] = await db.query('SELECT * FROM cafe_updates WHERE cafe_id=? ORDER BY id DESC', [cafe.id]);
+    res.json(rows);
+  } catch (err) { next(err); }
+});
+
 router.post('/updates', updatesUpload.single('image'), async (req, res, next) => {
   try {
     const cafe = await cafeForSeller(req.user.id);
     if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
 
-    const { title, content } = req.body;
+    const title = req.body.title?.trim();
+    const content = req.body.content?.trim();
+    if (!title || !content) return res.status(400).json({ message: 'Title and content are required.' });
+
     const imageUrl = req.file ? req.file.path : null;
 
     await db.query('INSERT INTO cafe_updates (cafe_id, title, content, image_url) VALUES (?,?,?,?)',
       [cafe.id, title, content, imageUrl]);
 
     res.status(201).json({ message: 'Update published.' });
+  } catch (err) { next(err); }
+});
+
+router.put('/updates/:id', async (req, res, next) => {
+  try {
+    const cafe = await cafeForSeller(req.user.id);
+    if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
+
+    const title = req.body.title?.trim();
+    const content = req.body.content?.trim();
+    if (!title || !content) return res.status(400).json({ message: 'Title and content are required.' });
+
+    const [result] = await db.query('UPDATE cafe_updates SET title=?, content=? WHERE id=? AND cafe_id=?',
+      [title, content, req.params.id, cafe.id]);
+    if (!result.affectedRows) return res.status(404).json({ message: 'Update not found in your café.' });
+    res.json({ message: 'Update edited.' });
+  } catch (err) { next(err); }
+});
+
+router.delete('/updates/:id', async (req, res, next) => {
+  try {
+    const cafe = await cafeForSeller(req.user.id);
+    if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
+    const [result] = await db.query('DELETE FROM cafe_updates WHERE id=? AND cafe_id=?', [req.params.id, cafe.id]);
+    if (!result.affectedRows) return res.status(404).json({ message: 'Update not found in your café.' });
+    res.json({ message: 'Update deleted.' });
   } catch (err) { next(err); }
 });
 
@@ -133,17 +173,6 @@ router.post('/reviews/:reviewId/reply', async (req, res, next) => {
        ON DUPLICATE KEY UPDATE seller_id=VALUES(seller_id),reply=VALUES(reply),created_at=CURRENT_TIMESTAMP`,
       [req.params.reviewId, req.user.id, reply.trim()]);
     res.json({ message: 'Reply posted.' });
-  } catch (err) { next(err); }
-});
-
-router.put('/updates/:id', async (req, res, next) => {
-  try {
-    const cafe = await cafeForSeller(req.user.id);
-    if (!cafe) return res.status(404).json({ message: 'No café assigned.' });
-    const { title, content } = req.body;
-    await db.query('UPDATE cafe_updates SET title=?, content=? WHERE id=? AND cafe_id=?',
-      [title, content, req.params.id, cafe.id]);
-    res.json({ message: 'Update edited.' });
   } catch (err) { next(err); }
 });
 
