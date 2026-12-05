@@ -28,7 +28,7 @@ router.post('/', authenticate, allowRoles('seller'), menuUpload.single('image'),
     const itemName = name?.trim() || "Menu Item Photo";
     const itemPrice = Number(price) || 0;
     
-    const imageUrl = req.file ? `/uploads/menu/${req.file.filename}` : null;
+    const imageUrl = req.file ? req.file.path : null;
     const [result] = await db.query(
       'INSERT INTO products (cafe_id, name, price, category, is_best_seller, image_url) VALUES (?,?,?,?,?,?)',
       [cafeId, itemName, itemPrice, category || 'Uncategorized', is_best_seller === 'true' ? 1 : 0, imageUrl]
@@ -44,7 +44,7 @@ router.put('/:id', authenticate, allowRoles('seller'), menuUpload.single('image'
     const { name, description, price, category, is_best_seller, is_available } = req.body;
     const [existing] = await db.query('SELECT id,image_url FROM products WHERE id=? AND cafe_id=?', [req.params.id, cafeId]);
     if (!existing.length) return res.status(404).json({ message: 'Menu item not found in your café.' });
-    const imageUrl = req.file ? `/uploads/menu/${req.file.filename}` : existing[0].image_url;
+    const imageUrl = req.file ? req.file.path : existing[0].image_url;
     await db.query(
       `UPDATE products SET name=?,description=?,price=?,category=?,is_best_seller=?,is_available=?,image_url=?
        WHERE id=? AND cafe_id=?`,
