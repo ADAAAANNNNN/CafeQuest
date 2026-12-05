@@ -586,7 +586,9 @@ function ReviewReply({ review, onReply }) {
         <b>{review.customer_name}</b>
         <span className="text-amber-500">{'★'.repeat(review.rating)}</span>
       </div>
+      {review.title && <p className="mt-3 font-bold">{review.title}</p>}
       <p className="mt-3 text-sm text-coffee-600">{review.comment}</p>
+      {review.image_url && <img src={imageUrl(review.image_url)} alt="Review" className="mt-3 max-h-64 rounded-xl object-cover" />}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input className={field} placeholder="Write a response..." value={text} onChange={e => setText(e.target.value)} />
         <button className={btn} onClick={() => onReply(review.id, text)}>Reply</button>
